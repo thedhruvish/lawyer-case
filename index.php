@@ -4,25 +4,24 @@ session_start();
 
 $error = '';
 
-if ($_POST["submit"] == "submit") {
-    $email = $_POST['email'];
+if (isset($_POST['submit'])) {
+
+    $email = mysqli_real_escape_string($conn, $_POST['email']);
     $password = $_POST['password'];
 
-    $error = "User not found.";
-    $email = mysqli_real_escape_string($conn, $email);
-    $sql = "SELECT * FROM users WHERE email = '$email'";
+    $sql = "SELECT * FROM users WHERE email = '$email' LIMIT 1";
     $result = mysqli_query($conn, $sql);
 
-    if ($result && mysqli_num_rows($result) > 0) {
+    if ($result && mysqli_num_rows($result) === 1) {
         $user = mysqli_fetch_assoc($result);
-        
-        // Plain text password check
-        if ($password == $user['password']) {
+
+        if ($password === $user['password']) {
+
             $_SESSION['user_id'] = $user['id'];
             $_SESSION['role'] = $user['role'];
             $_SESSION['name'] = $user['name'];
 
-            if ($user['role'] == 'admin') {
+            if ($user['role'] === 'admin') {
                 header("Location: admin/dashboard.php");
             } else {
                 header("Location: staff/dashboard.php");
@@ -36,6 +35,7 @@ if ($_POST["submit"] == "submit") {
     }
 }
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -76,7 +76,7 @@ if ($_POST["submit"] == "submit") {
                 <label for="password" class="form-label">Password</label>
                 <input type="password" class="form-control" id="password" name="password" required>
             </div>
-            <button type="submit" name="submit" class="btn btn-dark w-100">Login</button>
+            <input type="submit" name="submit" value="Login" class="btn btn-dark w-100">
         </form>
     </div>
     <script src="./static/bootstrap.bundle.min.js"></script>
