@@ -1,0 +1,48 @@
+<?php
+include '../db_connect.php';
+include '../includes/header.php';
+include '../includes/sidebar.php';
+
+$user_id = $_SESSION['user_id'];
+$sql = "SELECT * FROM cases WHERE assigned_staff_id = $user_id";
+$result = $conn->query($sql);
+?>
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">My Cases</h1>
+    <a href="add_case.php" class="btn btn-dark">Add New Case</a>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Case No</th>
+                <th>Title</th>
+                <th>Client</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php if ($result->num_rows > 0): ?>
+                <?php while($row = $result->fetch_assoc()): ?>
+                    <tr>
+                        <td><?php echo $row['case_number']; ?></td>
+                        <td><?php echo $row['title']; ?></td>
+                        <td><?php echo $row['client_name']; ?></td>
+                        <td><span class="badge bg-info text-dark"><?php echo $row['status']; ?></span></td>
+                        <td>
+                            <a href="add_case.php?id=<?php echo $row['id']; ?>" class="btn btn-sm btn-outline-info">View</a>
+                            <a href="add_case.php?e_id=<?php echo $row['id']; ?>" class="btn btn-sm btn-outline-secondary">Edit</a>
+                        </td>
+                    </tr>
+                <?php endwhile; ?>
+            <?php else: ?>
+                <tr><td colspan="5">No assigned cases found</td></tr>
+            <?php endif; ?>
+        </tbody>
+    </table>
+</div>
+
+<?php include '../includes/footer.php'; ?>
