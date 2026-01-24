@@ -19,9 +19,9 @@ if (isset($_GET['id'])) {
 
 if ($case_id > 0) {
     // Ensure staff can only access their own cases
-    $result = $conn->query("SELECT * FROM cases WHERE id = $case_id AND assigned_staff_id = $current_user_id");
-    if ($result->num_rows > 0) {
-        $row = $result->fetch_assoc();
+    $result = mysqli_query($conn, "SELECT * FROM cases WHERE id = $case_id AND assigned_staff_id = $current_user_id");
+    if (mysqli_num_rows($result) > 0) {
+        $row = mysqli_fetch_assoc($result);
         $title = $row['title'];
         $case_number = $row['case_number'];
         $client_name = $row['client_name'];
@@ -37,14 +37,14 @@ if ($case_id > 0) {
 }
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $title = $_POST['title'];
-    $case_number = $_POST['case_number'];
-    $client_name = $_POST['client_name'];
-    $client_phone = $_POST['client_phone'];
-    $client_email = $_POST['client_email'];
-    $court = $_POST['court'];
-    $description = $_POST['description'];
-    $status = $_POST['status'];
+    $title = mysqli_real_escape_string($conn, $_POST['title']);
+    $case_number = mysqli_real_escape_string($conn, $_POST['case_number']);
+    $client_name = mysqli_real_escape_string($conn, $_POST['client_name']);
+    $client_phone = mysqli_real_escape_string($conn, $_POST['client_phone']);
+    $client_email = mysqli_real_escape_string($conn, $_POST['client_email']);
+    $court = mysqli_real_escape_string($conn, $_POST['court']);
+    $description = mysqli_real_escape_string($conn, $_POST['description']);
+    $status = mysqli_real_escape_string($conn, $_POST['status']);
     // Staff assigns case to themselves automatically if new
     $assigned_staff_id = $current_user_id;
 
@@ -54,10 +54,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $sql = "INSERT INTO cases (title, case_number, client_name, client_phone, client_email, court, description, status, assigned_staff_id) VALUES ('$title', '$case_number', '$client_name', '$client_phone', '$client_email', '$court', '$description', '$status', $assigned_staff_id)";
     }
 
-    if ($conn->query($sql) === TRUE) {
+    if (mysqli_query($conn, $sql) === TRUE) {
         echo "<script>window.location.href='case.php';</script>";
     } else {
-        echo "Error: " . $sql . "<br>" . $conn->error;
+        echo "Error: " . $sql . "<br>" . mysqli_error($conn);
     }
 }
 ?>

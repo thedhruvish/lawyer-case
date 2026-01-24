@@ -5,14 +5,12 @@ include '../includes/sidebar.php';
 
 $name = $email = $role = $phone = "";
 $user_id = 0;
-// Note: Password handling in edit mode - ideally only update if provided
-// For add mode, required.
 
 if (isset($_GET['e_id'])) {
     $user_id = $_GET['e_id'];
-    $result = $conn->query("SELECT * FROM users WHERE id = $user_id");
-    if ($result->num_rows > 0) {
-        $row = $result->fetch_assoc();
+    $result = mysqli_query($conn, "SELECT * FROM users WHERE id = $user_id");
+    if (mysqli_num_rows($result) > 0) {
+        $row = mysqli_fetch_assoc($result);
         $name = $row['name'];
         $email = $row['email'];
         $role = $row['role'];
@@ -21,37 +19,35 @@ if (isset($_GET['e_id'])) {
 }
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $name = $_POST['name'];
-    $email = $_POST['email'];
-    $role = $_POST['role'];
-    $phone = $_POST['phone'];
-    $password = $_POST['password'];
+    $name = mysqli_real_escape_string($conn, $_POST['name']);
+    $email = mysqli_real_escape_string($conn, $_POST['email']);
+    $role = mysqli_real_escape_string($conn, $_POST['role']);
+    $phone = mysqli_real_escape_string($conn, $_POST['phone']);
+    $password = mysqli_real_escape_string($conn, $_POST['password']);
 
     if ($user_id > 0) {
         // Update
         if (!empty($password)) {
-            $hashed_password = password_hash($password, PASSWORD_DEFAULT);
-            $sql = "UPDATE users SET name='$name', email='$email', role='$role', phone='$phone', password='$hashed_password' WHERE id=$user_id";
+            // Updated to use plain text password
+            $sql = "UPDATE users SET name='$name', email='$email', role='$role', phone='$phone', password='$password' WHERE id=$user_id";
         } else {
             $sql = "UPDATE users SET name='$name', email='$email', role='$role', phone='$phone' WHERE id=$user_id";
         }
     } else {
         // Insert
-        // Default password if not provided? Or make it required.
-        // Assuming required for new user.
         if (empty($password)) {
             $error = "Password is required for new users.";
         } else {
-            $hashed_password = password_hash($password, PASSWORD_DEFAULT);
-            $sql = "INSERT INTO users (name, email, password, role, phone) VALUES ('$name', '$email', '$hashed_password', '$role', '$phone')";
+            // Updated to use plain text password
+            $sql = "INSERT INTO users (name, email, password, role, phone) VALUES ('$name', '$email', '$password', '$role', '$phone')";
         }
     }
 
     if (isset($sql)) {
-        if ($conn->query($sql) === TRUE) {
+        if (mysqli_query($conn, $sql) === TRUE) {
             echo "<script>window.location.href='users.php';</script>";
         } else {
-            echo "Error: " . $sql . "<br>" . $conn->error;
+            echo "Error: " . $sql . "<br>" . mysqli_error($conn);
         }
     }
 }

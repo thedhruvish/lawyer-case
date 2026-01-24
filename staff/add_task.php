@@ -23,10 +23,10 @@ if ($task_id > 0) {
             FROM tasks 
             LEFT JOIN cases ON tasks.case_id = cases.id 
             WHERE tasks.id = $task_id AND tasks.assigned_to = $user_id";
-    $result = $conn->query($sql);
+    $result = mysqli_query($conn, $sql);
     
-    if ($result->num_rows > 0) {
-        $row = $result->fetch_assoc();
+    if (mysqli_num_rows($result) > 0) {
+        $row = mysqli_fetch_assoc($result);
         $title = $row['title'];
         $case_title = $row['case_title'];
         $priority = $row['priority'];
@@ -40,15 +40,15 @@ if ($task_id > 0) {
 }
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $status = $_POST['status'];
+    $status = mysqli_real_escape_string($conn, $_POST['status']);
     // Staff can usually only update status
     
     $sql = "UPDATE tasks SET status='$status' WHERE id=$task_id AND assigned_to=$user_id";
 
-    if ($conn->query($sql) === TRUE) {
+    if (mysqli_query($conn, $sql) === TRUE) {
         echo "<script>window.location.href='task.php';</script>";
     } else {
-        echo "Error: " . $sql . "<br>" . $conn->error;
+        echo "Error: " . $sql . "<br>" . mysqli_error($conn);
     }
 }
 ?>

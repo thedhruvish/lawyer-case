@@ -5,12 +5,12 @@ include '../includes/sidebar.php';
 
 if (isset($_GET['delete_id'])) {
     $delete_id = $_GET['delete_id'];
-    $conn->query("DELETE FROM cases WHERE id = $delete_id");
+    mysqli_query($conn, "DELETE FROM cases WHERE id = $delete_id");
     echo "<script>window.location.href='case.php';</script>";
 }
 
 $sql = "SELECT cases.*, users.name as staff_name FROM cases LEFT JOIN users ON cases.assigned_staff_id = users.id";
-$result = $conn->query($sql);
+$result = mysqli_query($conn, $sql);
 ?>
 
 <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
@@ -31,8 +31,8 @@ $result = $conn->query($sql);
             </tr>
         </thead>
         <tbody>
-            <?php if ($result->num_rows > 0): ?>
-                <?php while($row = $result->fetch_assoc()): ?>
+            <?php if (mysqli_num_rows($result) > 0): ?>
+                <?php while($row = mysqli_fetch_assoc($result)): ?>
                     <tr>
                         <td><?php echo $row['case_number']; ?></td>
                         <td><?php echo $row['title']; ?></td>

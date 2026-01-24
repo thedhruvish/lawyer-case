@@ -17,9 +17,9 @@ if (isset($_GET['id'])) {
 }
 
 if ($expense_id > 0) {
-    $result = $conn->query("SELECT * FROM expenses WHERE id = $expense_id");
-    if ($result->num_rows > 0) {
-        $row = $result->fetch_assoc();
+    $result = mysqli_query($conn, "SELECT * FROM expenses WHERE id = $expense_id");
+    if (mysqli_num_rows($result) > 0) {
+        $row = mysqli_fetch_assoc($result);
         $case_id = $row['case_id'];
         $amount = $row['amount'];
         $description = $row['description'];
@@ -27,13 +27,13 @@ if ($expense_id > 0) {
     }
 }
 
-$cases_result = $conn->query("SELECT id, title FROM cases");
+$cases_result = mysqli_query($conn, "SELECT id, title FROM cases");
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $case_id = $_POST['case_id'];
-    $amount = $_POST['amount'];
-    $description = $_POST['description'];
-    $date = $_POST['date'];
+    $case_id = mysqli_real_escape_string($conn, $_POST['case_id']);
+    $amount = mysqli_real_escape_string($conn, $_POST['amount']);
+    $description = mysqli_real_escape_string($conn, $_POST['description']);
+    $date = mysqli_real_escape_string($conn, $_POST['date']);
     $user_id = $_SESSION['user_id']; // Logged in admin
 
     if ($is_edit) {
@@ -42,10 +42,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $sql = "INSERT INTO expenses (case_id, user_id, amount, description, date) VALUES ($case_id, $user_id, '$amount', '$description', '$date')";
     }
 
-    if ($conn->query($sql) === TRUE) {
+    if (mysqli_query($conn, $sql) === TRUE) {
         echo "<script>window.location.href='expenses.php';</script>";
     } else {
-        echo "Error: " . $sql . "<br>" . $conn->error;
+        echo "Error: " . $sql . "<br>" . mysqli_error($conn);
     }
 }
 ?>
@@ -62,7 +62,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                     <label for="case_id" class="form-label">Case</label>
                     <select class="form-select" id="case_id" name="case_id" required>
                         <option value="">-- Select Case --</option>
-                        <?php while($c = $cases_result->fetch_assoc()): ?>
+                        <?php while($c = mysqli_fetch_assoc($cases_result)): ?>
                             <option value="<?php echo $c['id']; ?>" <?php if($case_id == $c['id']) echo 'selected'; ?>><?php echo $c['title']; ?></option>
                         <?php endwhile; ?>
                     </select>

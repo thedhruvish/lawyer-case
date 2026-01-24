@@ -79,7 +79,7 @@ SELECT *
 FROM (
         SELECT 'Admin',
             'admin@lawyer.com',
-            '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi',
+            'admin123',
             'admin'
     ) AS tmp
 WHERE NOT EXISTS (

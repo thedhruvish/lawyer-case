@@ -17,9 +17,9 @@ if (isset($_GET['id'])) {
 }
 
 if ($case_id > 0) {
-    $result = $conn->query("SELECT * FROM cases WHERE id = $case_id");
-    if ($result->num_rows > 0) {
-        $row = $result->fetch_assoc();
+    $result = mysqli_query($conn, "SELECT * FROM cases WHERE id = $case_id");
+    if (mysqli_num_rows($result) > 0) {
+        $row = mysqli_fetch_assoc($result);
         $title = $row['title'];
         $case_number = $row['case_number'];
         $client_name = $row['client_name'];
@@ -33,18 +33,18 @@ if ($case_id > 0) {
 }
 
 // Fetch staff for dropdown
-$staff_result = $conn->query("SELECT id, name FROM users WHERE role = 'staff'");
+$staff_result = mysqli_query($conn, "SELECT id, name FROM users WHERE role = 'staff'");
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $title = $_POST['title'];
-    $case_number = $_POST['case_number'];
-    $client_name = $_POST['client_name'];
-    $client_phone = $_POST['client_phone'];
-    $client_email = $_POST['client_email'];
-    $court = $_POST['court'];
-    $description = $_POST['description'];
-    $status = $_POST['status'];
-    $assigned_staff_id = !empty($_POST['assigned_staff_id']) ? $_POST['assigned_staff_id'] : 'NULL';
+    $title = mysqli_real_escape_string($conn, $_POST['title']);
+    $case_number = mysqli_real_escape_string($conn, $_POST['case_number']);
+    $client_name = mysqli_real_escape_string($conn, $_POST['client_name']);
+    $client_phone = mysqli_real_escape_string($conn, $_POST['client_phone']);
+    $client_email = mysqli_real_escape_string($conn, $_POST['client_email']);
+    $court = mysqli_real_escape_string($conn, $_POST['court']);
+    $description = mysqli_real_escape_string($conn, $_POST['description']);
+    $status = mysqli_real_escape_string($conn, $_POST['status']);
+    $assigned_staff_id = !empty($_POST['assigned_staff_id']) ? mysqli_real_escape_string($conn, $_POST['assigned_staff_id']) : 'NULL';
 
     if ($is_edit) {
         $sql = "UPDATE cases SET title='$title', case_number='$case_number', client_name='$client_name', client_phone='$client_phone', client_email='$client_email', court='$court', description='$description', status='$status', assigned_staff_id=$assigned_staff_id WHERE id=$case_id";
@@ -52,10 +52,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $sql = "INSERT INTO cases (title, case_number, client_name, client_phone, client_email, court, description, status, assigned_staff_id) VALUES ('$title', '$case_number', '$client_name', '$client_phone', '$client_email', '$court', '$description', '$status', $assigned_staff_id)";
     }
 
-    if ($conn->query($sql) === TRUE) {
+    if (mysqli_query($conn, $sql) === TRUE) {
         echo "<script>window.location.href='case.php';</script>";
     } else {
-        echo "Error: " . $sql . "<br>" . $conn->error;
+        echo "Error: " . $sql . "<br>" . mysqli_error($conn);
     }
 }
 ?>
@@ -109,7 +109,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                         <label for="assigned_staff_id" class="form-label">Assign Staff</label>
                         <select class="form-select" id="assigned_staff_id" name="assigned_staff_id">
                             <option value="">-- Select Staff --</option>
-                            <?php while($staff = $staff_result->fetch_assoc()): ?>
+                            <?php while($staff = mysqli_fetch_assoc($staff_result)): ?>
                                 <option value="<?php echo $staff['id']; ?>" <?php if($assigned_staff_id == $staff['id']) echo 'selected'; ?>><?php echo $staff['name']; ?></option>
                             <?php endwhile; ?>
                         </select>

@@ -6,9 +6,14 @@ include '../includes/sidebar.php';
 $user_id = $_SESSION['user_id'];
 
 // Stats for staff
-$my_cases = $conn->query("SELECT COUNT(*) as count FROM cases WHERE assigned_staff_id = $user_id AND status != 'Closed'")->fetch_assoc()['count'];
-$my_tasks = $conn->query("SELECT COUNT(*) as count FROM tasks WHERE assigned_to = $user_id AND status = 'Pending'")->fetch_assoc()['count'];
-$my_expenses = $conn->query("SELECT SUM(amount) as total FROM expenses WHERE user_id = $user_id")->fetch_assoc()['total'];
+$my_cases_res = mysqli_query($conn, "SELECT COUNT(*) as count FROM cases WHERE assigned_staff_id = $user_id AND status != 'Closed'");
+$my_cases = mysqli_fetch_assoc($my_cases_res)['count'];
+
+$my_tasks_res = mysqli_query($conn, "SELECT COUNT(*) as count FROM tasks WHERE assigned_to = $user_id AND status = 'Pending'");
+$my_tasks = mysqli_fetch_assoc($my_tasks_res)['count'];
+
+$my_expenses_res = mysqli_query($conn, "SELECT SUM(amount) as total FROM expenses WHERE user_id = $user_id");
+$my_expenses = mysqli_fetch_assoc($my_expenses_res)['total'];
 
 ?>
 

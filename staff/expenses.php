@@ -6,7 +6,7 @@ include '../includes/sidebar.php';
 $user_id = $_SESSION['user_id'];
 if (isset($_GET['delete_id'])) {
     $delete_id = $_GET['delete_id'];
-    $conn->query("DELETE FROM expenses WHERE id = $delete_id AND user_id = $user_id");
+    mysqli_query($conn, "DELETE FROM expenses WHERE id = $delete_id AND user_id = $user_id");
     echo "<script>window.location.href='expenses.php';</script>";
 }
 
@@ -14,7 +14,7 @@ $sql = "SELECT expenses.*, cases.title as case_title
         FROM expenses 
         LEFT JOIN cases ON expenses.case_id = cases.id 
         WHERE user_id = $user_id";
-$result = $conn->query($sql);
+$result = mysqli_query($conn, $sql);
 ?>
 
 <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
@@ -34,8 +34,8 @@ $result = $conn->query($sql);
             </tr>
         </thead>
         <tbody>
-            <?php if ($result->num_rows > 0): ?>
-                <?php while($row = $result->fetch_assoc()): ?>
+            <?php if (mysqli_num_rows($result) > 0): ?>
+                <?php while($row = mysqli_fetch_assoc($result)): ?>
                     <tr>
                         <td><?php echo $row['case_title']; ?></td>
                         <td>$<?php echo number_format($row['amount'], 2); ?></td>

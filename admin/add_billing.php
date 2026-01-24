@@ -17,9 +17,9 @@ if (isset($_GET['id'])) {
 }
 
 if ($billing_id > 0) {
-    $result = $conn->query("SELECT * FROM billings WHERE id = $billing_id");
-    if ($result->num_rows > 0) {
-        $row = $result->fetch_assoc();
+    $result = mysqli_query($conn, "SELECT * FROM billings WHERE id = $billing_id");
+    if (mysqli_num_rows($result) > 0) {
+        $row = mysqli_fetch_assoc($result);
         $case_id = $row['case_id'];
         $amount = $row['amount'];
         $status = $row['status'];
@@ -28,14 +28,14 @@ if ($billing_id > 0) {
     }
 }
 
-$cases_result = $conn->query("SELECT id, title FROM cases");
+$cases_result = mysqli_query($conn, "SELECT id, title FROM cases");
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $case_id = $_POST['case_id'];
-    $amount = $_POST['amount'];
-    $status = $_POST['status'];
-    $date = $_POST['date'];
-    $note = $_POST['note'];
+    $case_id = mysqli_real_escape_string($conn, $_POST['case_id']);
+    $amount = mysqli_real_escape_string($conn, $_POST['amount']);
+    $status = mysqli_real_escape_string($conn, $_POST['status']);
+    $date = mysqli_real_escape_string($conn, $_POST['date']);
+    $note = mysqli_real_escape_string($conn, $_POST['note']);
 
     if ($is_edit) {
         $sql = "UPDATE billings SET case_id=$case_id, amount='$amount', status='$status', date='$date', note='$note' WHERE id=$billing_id";
@@ -43,10 +43,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $sql = "INSERT INTO billings (case_id, amount, status, date, note) VALUES ($case_id, '$amount', '$status', '$date', '$note')";
     }
 
-    if ($conn->query($sql) === TRUE) {
+    if (mysqli_query($conn, $sql) === TRUE) {
         echo "<script>window.location.href='billing.php';</script>";
     } else {
-        echo "Error: " . $sql . "<br>" . $conn->error;
+        echo "Error: " . $sql . "<br>" . mysqli_error($conn);
     }
 }
 ?>
@@ -63,7 +63,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                     <label for="case_id" class="form-label">Case</label>
                     <select class="form-select" id="case_id" name="case_id" required>
                         <option value="">-- Select Case --</option>
-                        <?php while($c = $cases_result->fetch_assoc()): ?>
+                        <?php while($c = mysqli_fetch_assoc($cases_result)): ?>
                             <option value="<?php echo $c['id']; ?>" <?php if($case_id == $c['id']) echo 'selected'; ?>><?php echo $c['title']; ?></option>
                         <?php endwhile; ?>
                     </select>

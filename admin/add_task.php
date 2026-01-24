@@ -17,9 +17,9 @@ if (isset($_GET['id'])) {
 }
 
 if ($task_id > 0) {
-    $result = $conn->query("SELECT * FROM tasks WHERE id = $task_id");
-    if ($result->num_rows > 0) {
-        $row = $result->fetch_assoc();
+    $result = mysqli_query($conn, "SELECT * FROM tasks WHERE id = $task_id");
+    if (mysqli_num_rows($result) > 0) {
+        $row = mysqli_fetch_assoc($result);
         $title = $row['title'];
         $case_id = $row['case_id'];
         $assigned_to = $row['assigned_to'];
@@ -31,17 +31,17 @@ if ($task_id > 0) {
 }
 
 // Fetch cases and staff
-$cases_result = $conn->query("SELECT id, title FROM cases");
-$staff_result = $conn->query("SELECT id, name FROM users WHERE role = 'staff'");
+$cases_result = mysqli_query($conn, "SELECT id, title FROM cases");
+$staff_result = mysqli_query($conn, "SELECT id, name FROM users WHERE role = 'staff'");
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $title = $_POST['title'];
-    $case_id = $_POST['case_id'];
-    $assigned_to = !empty($_POST['assigned_to']) ? $_POST['assigned_to'] : 'NULL';
-    $priority = $_POST['priority'];
-    $status = $_POST['status'];
-    $description = $_POST['description'];
-    $due_date = $_POST['due_date'];
+    $title = mysqli_real_escape_string($conn, $_POST['title']);
+    $case_id = mysqli_real_escape_string($conn, $_POST['case_id']);
+    $assigned_to = !empty($_POST['assigned_to']) ? mysqli_real_escape_string($conn, $_POST['assigned_to']) : 'NULL';
+    $priority = mysqli_real_escape_string($conn, $_POST['priority']);
+    $status = mysqli_real_escape_string($conn, $_POST['status']);
+    $description = mysqli_real_escape_string($conn, $_POST['description']);
+    $due_date = mysqli_real_escape_string($conn, $_POST['due_date']);
 
     if ($is_edit) {
         $sql = "UPDATE tasks SET title='$title', case_id=$case_id, assigned_to=$assigned_to, priority='$priority', status='$status', description='$description', due_date='$due_date' WHERE id=$task_id";
@@ -49,10 +49,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $sql = "INSERT INTO tasks (title, case_id, assigned_to, priority, status, description, due_date) VALUES ('$title', $case_id, $assigned_to, '$priority', '$status', '$description', '$due_date')";
     }
 
-    if ($conn->query($sql) === TRUE) {
+    if (mysqli_query($conn, $sql) === TRUE) {
         echo "<script>window.location.href='task.php';</script>";
     } else {
-        echo "Error: " . $sql . "<br>" . $conn->error;
+        echo "Error: " . $sql . "<br>" . mysqli_error($conn);
     }
 }
 ?>
@@ -74,7 +74,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                         <label for="case_id" class="form-label">Related Case</label>
                         <select class="form-select" id="case_id" name="case_id" required>
                             <option value="">-- Select Case --</option>
-                            <?php while($c = $cases_result->fetch_assoc()): ?>
+                            <?php while($c = mysqli_fetch_assoc($cases_result)): ?>
                                 <option value="<?php echo $c['id']; ?>" <?php if($case_id == $c['id']) echo 'selected'; ?>><?php echo $c['title']; ?></option>
                             <?php endwhile; ?>
                         </select>
@@ -83,7 +83,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                         <label for="assigned_to" class="form-label">Assigned To</label>
                         <select class="form-select" id="assigned_to" name="assigned_to">
                             <option value="">-- Select Staff --</option>
-                            <?php while($s = $staff_result->fetch_assoc()): ?>
+                            <?php while($s = mysqli_fetch_assoc($staff_result)): ?>
                                 <option value="<?php echo $s['id']; ?>" <?php if($assigned_to == $s['id']) echo 'selected'; ?>><?php echo $s['name']; ?></option>
                             <?php endwhile; ?>
                         </select>

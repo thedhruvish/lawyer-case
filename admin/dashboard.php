@@ -4,10 +4,17 @@ include '../includes/header.php';
 include '../includes/sidebar.php';
 
 // Fetch some stats for the dashboard
-$total_cases = $conn->query("SELECT COUNT(*) as count FROM cases")->fetch_assoc()['count'];
-$active_cases = $conn->query("SELECT COUNT(*) as count FROM cases WHERE status = 'Open' OR status = 'In Progress'")->fetch_assoc()['count'];
-$pending_tasks = $conn->query("SELECT COUNT(*) as count FROM tasks WHERE status = 'Pending'")->fetch_assoc()['count'];
-$staff_count = $conn->query("SELECT COUNT(*) as count FROM users WHERE role = 'staff'")->fetch_assoc()['count'];
+$total_cases_res = mysqli_query($conn, "SELECT COUNT(*) as count FROM cases");
+$total_cases = mysqli_fetch_assoc($total_cases_res)['count'];
+
+$active_cases_res = mysqli_query($conn, "SELECT COUNT(*) as count FROM cases WHERE status = 'Open' OR status = 'In Progress'");
+$active_cases = mysqli_fetch_assoc($active_cases_res)['count'];
+
+$pending_tasks_res = mysqli_query($conn, "SELECT COUNT(*) as count FROM tasks WHERE status = 'Pending'");
+$pending_tasks = mysqli_fetch_assoc($pending_tasks_res)['count'];
+
+$staff_count_res = mysqli_query($conn, "SELECT COUNT(*) as count FROM users WHERE role = 'staff'");
+$staff_count = mysqli_fetch_assoc($staff_count_res)['count'];
 
 ?>
 

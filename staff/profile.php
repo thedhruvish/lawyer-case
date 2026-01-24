@@ -7,30 +7,30 @@ $user_id = $_SESSION['user_id'];
 $message = "";
 
 // Fetch current details
-$result = $conn->query("SELECT * FROM users WHERE id = $user_id");
-$user = $result->fetch_assoc();
+$result = mysqli_query($conn, "SELECT * FROM users WHERE id = $user_id");
+$user = mysqli_fetch_assoc($result);
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $name = $_POST['name'];
-    $email = $_POST['email'];
-    $phone = $_POST['phone'];
-    $password = $_POST['password'];
+    $name = mysqli_real_escape_string($conn, $_POST['name']);
+    $email = mysqli_real_escape_string($conn, $_POST['email']);
+    $phone = mysqli_real_escape_string($conn, $_POST['phone']);
+    $password = mysqli_real_escape_string($conn, $_POST['password']);
 
     if (!empty($password)) {
-        $hashed_password = password_hash($password, PASSWORD_DEFAULT);
-        $sql = "UPDATE users SET name='$name', email='$email', phone='$phone', password='$hashed_password' WHERE id=$user_id";
+        // Updated to use plain text password
+        $sql = "UPDATE users SET name='$name', email='$email', phone='$phone', password='$password' WHERE id=$user_id";
     } else {
         $sql = "UPDATE users SET name='$name', email='$email', phone='$phone' WHERE id=$user_id";
     }
 
-    if ($conn->query($sql) === TRUE) {
+    if (mysqli_query($conn, $sql) === TRUE) {
         $message = "Profile updated successfully!";
         // Refresh user data
-        $result = $conn->query("SELECT * FROM users WHERE id = $user_id");
-        $user = $result->fetch_assoc();
+        $result = mysqli_query($conn, "SELECT * FROM users WHERE id = $user_id");
+        $user = mysqli_fetch_assoc($result);
         $_SESSION['name'] = $user['name']; // Update session name
     } else {
-        $message = "Error updating profile: " . $conn->error;
+        $message = "Error updating profile: " . mysqli_error($conn);
     }
 }
 ?>
