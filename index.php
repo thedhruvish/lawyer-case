@@ -1,21 +1,14 @@
 <?php
+require_once 'db_connect.php';
 session_start();
-include 'db_connect.php';
 
 $error = '';
 
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
+if ($_POST["submit"] == "submit") {
     $email = $_POST['email'];
     $password = $_POST['password'];
 
-    // Prevent basic SQL injection if not using prepared statements, 
-    // but procedural prepared statements are also an option. 
-    // However, basic procedural usually implies simple query for beginners. 
-    // I will use prepared statements in procedural style for security best practice 
-    // unless 'Use MySQLi Procedural' implies extremely simple legacy style.
-    // Given the prompt "do not use the this mysqli it object use the function like use MySQLi Procedural",
-    // simple queries are often expected, but escaping is needed.
-    
+    $error = "User not found.";
     $email = mysqli_real_escape_string($conn, $email);
     $sql = "SELECT * FROM users WHERE email = '$email'";
     $result = mysqli_query($conn, $sql);
@@ -74,7 +67,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         <?php if ($error): ?>
             <div class="alert alert-danger"><?php echo $error; ?></div>
         <?php endif; ?>
-        <form method="POST" action="">
+        <form method="POST" >
             <div class="mb-3">
                 <label for="email" class="form-label">Email address</label>
                 <input type="email" class="form-control" id="email" name="email" required>
@@ -83,7 +76,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 <label for="password" class="form-label">Password</label>
                 <input type="password" class="form-control" id="password" name="password" required>
             </div>
-            <button type="submit" class="btn btn-dark w-100">Login</button>
+            <button type="submit" name="submit" class="btn btn-dark w-100">Login</button>
         </form>
     </div>
     <script src="./static/bootstrap.bundle.min.js"></script>

@@ -1,7 +1,7 @@
 <?php
-include '../db_connect.php';
-include '../includes/header.php';
-include '../includes/sidebar.php';
+
+require_once '../includes/header.php';
+require_once '../includes/sidebar.php';
 
 // Fetch some stats for the dashboard
 $total_cases_res = mysqli_query($conn, "SELECT COUNT(*) as count FROM cases");
@@ -57,4 +57,4 @@ $staff_count = mysqli_fetch_assoc($staff_count_res)['count'];
     </div>
 </div>
 
-<?php include '../includes/footer.php'; ?>
+<?php require_once '../includes/footer.php'; ?>

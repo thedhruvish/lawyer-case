@@ -1,7 +1,7 @@
 <?php
-include '../db_connect.php';
-include '../includes/header.php';
-include '../includes/sidebar.php';
+
+require_once '../includes/header.php';
+require_once '../includes/sidebar.php';
 
 $title = $case_number = $client_name = $client_phone = $client_email = $court = $description = $status = "";
 $case_id = 0;
@@ -122,4 +122,4 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     </div>
 </div>
 
-<?php include '../includes/footer.php'; ?>
+<?php require_once '../includes/footer.php'; ?>

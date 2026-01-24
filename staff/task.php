@@ -1,7 +1,7 @@
 <?php
-include '../db_connect.php';
-include '../includes/header.php';
-include '../includes/sidebar.php';
+
+require_once '../includes/header.php';
+require_once '../includes/sidebar.php';
 
 $user_id = $_SESSION['user_id'];
 $sql = "SELECT tasks.*, cases.title as case_title 
@@ -49,4 +49,4 @@ $result = mysqli_query($conn, $sql);
     </table>
 </div>
 
-<?php include '../includes/footer.php'; ?>
+<?php require_once '../includes/footer.php'; ?>
