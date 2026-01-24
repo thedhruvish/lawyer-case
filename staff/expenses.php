@@ -1,20 +1,15 @@
 <?php
-
 require_once '../includes/header.php';
 require_once '../includes/sidebar.php';
 
-$user_id = $_SESSION['user_id'];
 if (isset($_GET['delete_id'])) {
-    $delete_id = $_GET['delete_id'];
-    mysqli_query($conn, "DELETE FROM expenses WHERE id = $delete_id AND user_id = $user_id");
-    echo "<script>window.location.href='expenses.php';</script>";
+   echo "<script>window.location.href='expenses.php';</script>";
 }
 
-$sql = "SELECT expenses.*, cases.title as case_title 
-        FROM expenses 
-        LEFT JOIN cases ON expenses.case_id = cases.id 
-        WHERE user_id = $user_id";
-$result = mysqli_query($conn, $sql);
+// Dummy Expenses
+$dummy_expenses = [
+    ['id'=>2, 'case_title'=>'Smith v. Jones', 'amount'=>45.00, 'description'=>'Court filing fees', 'date'=>'2023-10-30'],
+];
 ?>
 
 <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
@@ -34,23 +29,19 @@ $result = mysqli_query($conn, $sql);
             </tr>
         </thead>
         <tbody>
-            <?php if (mysqli_num_rows($result) > 0): ?>
-                <?php while($row = mysqli_fetch_assoc($result)): ?>
-                    <tr>
-                        <td><?php echo $row['case_title']; ?></td>
-                        <td>$<?php echo number_format($row['amount'], 2); ?></td>
-                        <td><?php echo $row['description']; ?></td>
-                        <td><?php echo $row['date']; ?></td>
-                        <td>
-                            <a href="add_expenses.php?id=<?php echo $row['id']; ?>" class="btn btn-sm btn-outline-info">View</a>
-                            <a href="add_expenses.php?e_id=<?php echo $row['id']; ?>" class="btn btn-sm btn-outline-secondary">Edit</a>
-                            <a href="expenses.php?delete_id=<?php echo $row['id']; ?>" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure?')">Delete</a>
-                        </td>
-                    </tr>
-                <?php endwhile; ?>
-            <?php else: ?>
-                <tr><td colspan="5">No expenses found</td></tr>
-            <?php endif; ?>
+             <?php foreach ($dummy_expenses as $row): ?>
+                <tr>
+                    <td><?php echo $row['case_title']; ?></td>
+                    <td>₹<?php echo number_format($row['amount'], 2); ?></td>
+                    <td><?php echo $row['description']; ?></td>
+                    <td><?php echo $row['date']; ?></td>
+                    <td>
+                        <a href="#" class="btn btn-sm btn-outline-info">View</a>
+                        <a href="#" class="btn btn-sm btn-outline-secondary">Edit</a>
+                        <a href="#" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure?')">Delete</a>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
         </tbody>
     </table>
 </div>

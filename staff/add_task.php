@@ -1,5 +1,4 @@
 <?php
-
 require_once '../includes/header.php';
 require_once '../includes/sidebar.php';
 
@@ -7,49 +6,25 @@ $title = $case_title = $priority = $status = $description = $due_date = "";
 $task_id = 0;
 $view_only = false;
 $is_edit = false;
-$user_id = $_SESSION['user_id'];
 
 if (isset($_GET['id'])) {
     $task_id = $_GET['id'];
     $view_only = true;
+    $title = "Sample Task";
+    $case_title = "Smith Case";
+    $priority = "Medium";
+    $status = "Pending";
 } elseif (isset($_GET['e_id'])) {
     $task_id = $_GET['e_id'];
     $is_edit = true;
-}
-
-if ($task_id > 0) {
-    // Ensure access to own tasks only
-    $sql = "SELECT tasks.*, cases.title as case_title 
-            FROM tasks 
-            LEFT JOIN cases ON tasks.case_id = cases.id 
-            WHERE tasks.id = $task_id AND tasks.assigned_to = $user_id";
-    $result = mysqli_query($conn, $sql);
-    
-    if (mysqli_num_rows($result) > 0) {
-        $row = mysqli_fetch_assoc($result);
-        $title = $row['title'];
-        $case_title = $row['case_title'];
-        $priority = $row['priority'];
-        $status = $row['status'];
-        $description = $row['description'];
-        $due_date = $row['due_date'];
-    } else {
-        echo "<div class='alert alert-danger'>Access Denied or Task Not Found.</div>";
-        exit();
-    }
+    $title = "Sample Task";
+    $case_title = "Smith Case";
+    $priority = "Medium";
+    $status = "Pending";
 }
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $status = mysqli_real_escape_string($conn, $_POST['status']);
-    // Staff can usually only update status
-    
-    $sql = "UPDATE tasks SET status='$status' WHERE id=$task_id AND assigned_to=$user_id";
-
-    if (mysqli_query($conn, $sql) === TRUE) {
-        echo "<script>window.location.href='task.php';</script>";
-    } else {
-        echo "Error: " . $sql . "<br>" . mysqli_error($conn);
-    }
+    echo "<script>window.location.href='task.php';</script>";
 }
 ?>
 

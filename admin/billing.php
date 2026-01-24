@@ -1,16 +1,17 @@
 <?php
-
 require_once '../includes/header.php';
 require_once '../includes/sidebar.php';
 
 if (isset($_GET['delete_id'])) {
-    $delete_id = $_GET['delete_id'];
-    mysqli_query($conn, "DELETE FROM billings WHERE id = $delete_id");
     echo "<script>window.location.href='billing.php';</script>";
 }
 
-$sql = "SELECT billings.*, cases.title as case_title FROM billings LEFT JOIN cases ON billings.case_id = cases.id";
-$result = mysqli_query($conn, $sql);
+// Dummy Billing
+$dummy_billing = [
+    ['id'=>101, 'case_title'=>'Smith v. Jones Property Dispute', 'amount'=>1500.00, 'status'=>'Paid', 'date'=>'2023-10-15'],
+    ['id'=>102, 'case_title'=>'TechCorp Merger', 'amount'=>5000.00, 'status'=>'Partial', 'date'=>'2023-11-01'],
+    ['id'=>103, 'case_title'=>'Doe Family Law', 'amount'=>750.50, 'status'=>'Unpaid', 'date'=>'2023-11-10'],
+];
 ?>
 
 <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
@@ -31,28 +32,24 @@ $result = mysqli_query($conn, $sql);
             </tr>
         </thead>
         <tbody>
-            <?php if (mysqli_num_rows($result) > 0): ?>
-                <?php while($row = mysqli_fetch_assoc($result)): ?>
-                    <tr>
-                        <td><?php echo $row['id']; ?></td>
-                        <td><?php echo $row['case_title']; ?></td>
-                        <td>$<?php echo number_format($row['amount'], 2); ?></td>
-                        <td>
-                            <span class="badge <?php echo $row['status'] == 'Paid' ? 'bg-success' : 'bg-warning text-dark'; ?>">
-                                <?php echo $row['status']; ?>
-                            </span>
-                        </td>
-                        <td><?php echo $row['date']; ?></td>
-                        <td>
-                            <a href="add_billing.php?id=<?php echo $row['id']; ?>" class="btn btn-sm btn-outline-info">View</a>
-                            <a href="add_billing.php?e_id=<?php echo $row['id']; ?>" class="btn btn-sm btn-outline-secondary">Edit</a>
-                            <a href="billing.php?delete_id=<?php echo $row['id']; ?>" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure?')">Delete</a>
-                        </td>
-                    </tr>
-                <?php endwhile; ?>
-            <?php else: ?>
-                <tr><td colspan="6">No records found</td></tr>
-            <?php endif; ?>
+            <?php foreach ($dummy_billing as $row): ?>
+                <tr>
+                    <td><?php echo $row['id']; ?></td>
+                    <td><?php echo $row['case_title']; ?></td>
+                    <td>₹<?php echo number_format($row['amount'], 2); ?></td>
+                    <td>
+                        <span class="badge <?php echo $row['status'] == 'Paid' ? 'bg-success' : 'bg-warning text-dark'; ?>">
+                            <?php echo $row['status']; ?>
+                        </span>
+                    </td>
+                    <td><?php echo $row['date']; ?></td>
+                    <td>
+                        <a href="#" class="btn btn-sm btn-outline-info">View</a>
+                        <a href="#" class="btn btn-sm btn-outline-secondary">Edit</a>
+                        <a href="#" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure?')">Delete</a>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
         </tbody>
     </table>
 </div>

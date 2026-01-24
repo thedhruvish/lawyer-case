@@ -1,19 +1,18 @@
 <?php
-
 require_once '../includes/header.php';
 require_once '../includes/sidebar.php';
 
 if (isset($_GET['delete_id'])) {
-    $delete_id = $_GET['delete_id'];
-    mysqli_query($conn, "DELETE FROM tasks WHERE id = $delete_id");
     echo "<script>window.location.href='task.php';</script>";
 }
 
-$sql = "SELECT tasks.*, cases.title as case_title, users.name as assigned_name 
-        FROM tasks 
-        LEFT JOIN cases ON tasks.case_id = cases.id 
-        LEFT JOIN users ON tasks.assigned_to = users.id";
-$result = mysqli_query($conn, $sql);
+// Dummy Tasks
+$dummy_tasks = [
+    ['id'=>1, 'title'=>'Draft Initial Contract', 'case_title'=>'TechCorp Merger', 'assigned_name'=>'Bob Consultant', 'priority'=>'High', 'status'=>'In Progress', 'due_date'=>'2023-11-15'],
+    ['id'=>2, 'title'=>'Client Meeting Review', 'case_title'=>'Smith v. Jones', 'assigned_name'=>'Alice Lawyer', 'priority'=>'Medium', 'status'=>'Pending', 'due_date'=>'2023-11-20'],
+    ['id'=>3, 'title'=>'File Motion to Dismiss', 'case_title'=>'Doe Family Law', 'assigned_name'=>'Alice Lawyer', 'priority'=>'High', 'status'=>'Completed', 'due_date'=>'2023-10-01'],
+    ['id'=>4, 'title'=>'Research Copyright Precedents', 'case_title'=>'Copyright Infringement', 'assigned_name'=>'Charlie Associate', 'priority'=>'Low', 'status'=>'Pending', 'due_date'=>'2023-12-05'],
+];
 ?>
 
 <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
@@ -35,25 +34,21 @@ $result = mysqli_query($conn, $sql);
             </tr>
         </thead>
         <tbody>
-            <?php if (mysqli_num_rows($result) > 0): ?>
-                <?php while($row = mysqli_fetch_assoc($result)): ?>
-                    <tr>
-                        <td><?php echo $row['title']; ?></td>
-                        <td><?php echo $row['case_title']; ?></td>
-                        <td><?php echo $row['assigned_name']; ?></td>
-                        <td><?php echo $row['priority']; ?></td>
-                        <td><span class="badge bg-secondary"><?php echo $row['status']; ?></span></td>
-                        <td><?php echo $row['due_date']; ?></td>
-                        <td>
-                            <a href="add_task.php?id=<?php echo $row['id']; ?>" class="btn btn-sm btn-outline-info">View</a>
-                            <a href="add_task.php?e_id=<?php echo $row['id']; ?>" class="btn btn-sm btn-outline-secondary">Edit</a>
-                            <a href="task.php?delete_id=<?php echo $row['id']; ?>" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure?')">Delete</a>
-                        </td>
-                    </tr>
-                <?php endwhile; ?>
-            <?php else: ?>
-                <tr><td colspan="7">No tasks found</td></tr>
-            <?php endif; ?>
+            <?php foreach ($dummy_tasks as $row): ?>
+                <tr>
+                    <td><?php echo $row['title']; ?></td>
+                    <td><?php echo $row['case_title']; ?></td>
+                    <td><?php echo $row['assigned_name']; ?></td>
+                    <td><?php echo $row['priority']; ?></td>
+                    <td><span class="badge bg-secondary"><?php echo $row['status']; ?></span></td>
+                    <td><?php echo $row['due_date']; ?></td>
+                    <td>
+                        <a href="#" class="btn btn-sm btn-outline-info">View</a>
+                        <a href="#" class="btn btn-sm btn-outline-secondary">Edit</a>
+                        <a href="#" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure?')">Delete</a>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
         </tbody>
     </table>
 </div>

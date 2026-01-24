@@ -1,5 +1,4 @@
 <?php
-
 require_once '../includes/header.php';
 require_once '../includes/sidebar.php';
 
@@ -8,55 +7,36 @@ $case_id = 0;
 $view_only = false;
 $is_edit = false;
 
+// Dummy Staff Data for Dropdown
+$dummy_staff = [
+    ['id'=>1, 'name'=>'Alice Lawyer'],
+    ['id'=>2, 'name'=>'Bob Consultant'],
+    ['id'=>3, 'name'=>'Charlie Associate']
+];
+
 if (isset($_GET['id'])) {
     $case_id = $_GET['id'];
     $view_only = true;
+    // Dummy Data for View
+    $title = "Smith v. Jones Property Dispute";
+    $case_number = "C-2023-001";
+    $client_name = "John Smith";
+    $status = "Open";
+    $assigned_staff_id = 1;
 } elseif (isset($_GET['e_id'])) {
     $case_id = $_GET['e_id'];
     $is_edit = true;
+    // Dummy Data for Edit
+    $title = "Smith v. Jones Property Dispute";
+    $case_number = "C-2023-001";
+    $client_name = "John Smith";
+    $status = "Open";
+    $assigned_staff_id = 1;
 }
-
-if ($case_id > 0) {
-    $result = mysqli_query($conn, "SELECT * FROM cases WHERE id = $case_id");
-    if (mysqli_num_rows($result) > 0) {
-        $row = mysqli_fetch_assoc($result);
-        $title = $row['title'];
-        $case_number = $row['case_number'];
-        $client_name = $row['client_name'];
-        $client_phone = $row['client_phone'];
-        $client_email = $row['client_email'];
-        $court = $row['court'];
-        $description = $row['description'];
-        $status = $row['status'];
-        $assigned_staff_id = $row['assigned_staff_id'];
-    }
-}
-
-// Fetch staff for dropdown
-$staff_result = mysqli_query($conn, "SELECT id, name FROM users WHERE role = 'staff'");
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $title = mysqli_real_escape_string($conn, $_POST['title']);
-    $case_number = mysqli_real_escape_string($conn, $_POST['case_number']);
-    $client_name = mysqli_real_escape_string($conn, $_POST['client_name']);
-    $client_phone = mysqli_real_escape_string($conn, $_POST['client_phone']);
-    $client_email = mysqli_real_escape_string($conn, $_POST['client_email']);
-    $court = mysqli_real_escape_string($conn, $_POST['court']);
-    $description = mysqli_real_escape_string($conn, $_POST['description']);
-    $status = mysqli_real_escape_string($conn, $_POST['status']);
-    $assigned_staff_id = !empty($_POST['assigned_staff_id']) ? mysqli_real_escape_string($conn, $_POST['assigned_staff_id']) : 'NULL';
-
-    if ($is_edit) {
-        $sql = "UPDATE cases SET title='$title', case_number='$case_number', client_name='$client_name', client_phone='$client_phone', client_email='$client_email', court='$court', description='$description', status='$status', assigned_staff_id=$assigned_staff_id WHERE id=$case_id";
-    } else {
-        $sql = "INSERT INTO cases (title, case_number, client_name, client_phone, client_email, court, description, status, assigned_staff_id) VALUES ('$title', '$case_number', '$client_name', '$client_phone', '$client_email', '$court', '$description', '$status', $assigned_staff_id)";
-    }
-
-    if (mysqli_query($conn, $sql) === TRUE) {
-        echo "<script>window.location.href='case.php';</script>";
-    } else {
-        echo "Error: " . $sql . "<br>" . mysqli_error($conn);
-    }
+    // Simulate Save
+    echo "<script>window.location.href='case.php';</script>";
 }
 ?>
 
@@ -109,9 +89,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                         <label for="assigned_staff_id" class="form-label">Assign Staff</label>
                         <select class="form-select" id="assigned_staff_id" name="assigned_staff_id">
                             <option value="">-- Select Staff --</option>
-                            <?php while($staff = mysqli_fetch_assoc($staff_result)): ?>
+                            <?php foreach($dummy_staff as $staff): ?>
                                 <option value="<?php echo $staff['id']; ?>" <?php if($assigned_staff_id == $staff['id']) echo 'selected'; ?>><?php echo $staff['name']; ?></option>
-                            <?php endwhile; ?>
+                            <?php endforeach; ?>
                         </select>
                     </div>
                 </div>

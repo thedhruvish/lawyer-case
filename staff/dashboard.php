@@ -1,19 +1,11 @@
 <?php
-
 require_once '../includes/header.php';
 require_once '../includes/sidebar.php';
 
-$user_id = $_SESSION['user_id'];
-
-// Stats for staff
-$my_cases_res = mysqli_query($conn, "SELECT COUNT(*) as count FROM cases WHERE assigned_staff_id = $user_id AND status != 'Closed'");
-$my_cases = mysqli_fetch_assoc($my_cases_res)['count'];
-
-$my_tasks_res = mysqli_query($conn, "SELECT COUNT(*) as count FROM tasks WHERE assigned_to = $user_id AND status = 'Pending'");
-$my_tasks = mysqli_fetch_assoc($my_tasks_res)['count'];
-
-$my_expenses_res = mysqli_query($conn, "SELECT SUM(amount) as total FROM expenses WHERE user_id = $user_id");
-$my_expenses = mysqli_fetch_assoc($my_expenses_res)['total'];
+// Dummy Stats for staff
+$my_cases = 5;
+$my_tasks = 3;
+$my_expenses = 350.75;
 
 ?>
 
@@ -42,7 +34,7 @@ $my_expenses = mysqli_fetch_assoc($my_expenses_res)['total'];
         <div class="card text-center h-100">
             <div class="card-body">
                 <h5 class="card-title">My Expenses</h5>
-                <p class="card-text display-4">$<?php echo number_format($my_expenses ?? 0, 2); ?></p>
+                <p class="card-text display-4">₹<?php echo number_format($my_expenses, 2); ?></p>
             </div>
         </div>
     </div>

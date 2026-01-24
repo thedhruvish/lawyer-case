@@ -1,5 +1,4 @@
 <?php
-
 require_once '../includes/header.php';
 require_once '../includes/sidebar.php';
 
@@ -7,58 +6,23 @@ $title = $case_number = $client_name = $client_phone = $client_email = $court = 
 $case_id = 0;
 $view_only = false;
 $is_edit = false;
-$current_user_id = $_SESSION['user_id'];
 
 if (isset($_GET['id'])) {
     $case_id = $_GET['id'];
     $view_only = true;
+    $title = "Sample Case";
+    $case_number = "C-123";
+    $client_name = "Jane Doe";
 } elseif (isset($_GET['e_id'])) {
     $case_id = $_GET['e_id'];
     $is_edit = true;
-}
-
-if ($case_id > 0) {
-    // Ensure staff can only access their own cases
-    $result = mysqli_query($conn, "SELECT * FROM cases WHERE id = $case_id AND assigned_staff_id = $current_user_id");
-    if (mysqli_num_rows($result) > 0) {
-        $row = mysqli_fetch_assoc($result);
-        $title = $row['title'];
-        $case_number = $row['case_number'];
-        $client_name = $row['client_name'];
-        $client_phone = $row['client_phone'];
-        $client_email = $row['client_email'];
-        $court = $row['court'];
-        $description = $row['description'];
-        $status = $row['status'];
-    } else {
-         echo "<div class='alert alert-danger'>Access Denied or Case Not Found.</div>";
-         exit();
-    }
+    $title = "Sample Case";
+    $case_number = "C-123";
+    $client_name = "Jane Doe";
 }
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $title = mysqli_real_escape_string($conn, $_POST['title']);
-    $case_number = mysqli_real_escape_string($conn, $_POST['case_number']);
-    $client_name = mysqli_real_escape_string($conn, $_POST['client_name']);
-    $client_phone = mysqli_real_escape_string($conn, $_POST['client_phone']);
-    $client_email = mysqli_real_escape_string($conn, $_POST['client_email']);
-    $court = mysqli_real_escape_string($conn, $_POST['court']);
-    $description = mysqli_real_escape_string($conn, $_POST['description']);
-    $status = mysqli_real_escape_string($conn, $_POST['status']);
-    // Staff assigns case to themselves automatically if new
-    $assigned_staff_id = $current_user_id;
-
-    if ($is_edit) {
-        $sql = "UPDATE cases SET title='$title', case_number='$case_number', client_name='$client_name', client_phone='$client_phone', client_email='$client_email', court='$court', description='$description', status='$status' WHERE id=$case_id AND assigned_staff_id=$current_user_id";
-    } else {
-        $sql = "INSERT INTO cases (title, case_number, client_name, client_phone, client_email, court, description, status, assigned_staff_id) VALUES ('$title', '$case_number', '$client_name', '$client_phone', '$client_email', '$court', '$description', '$status', $assigned_staff_id)";
-    }
-
-    if (mysqli_query($conn, $sql) === TRUE) {
-        echo "<script>window.location.href='case.php';</script>";
-    } else {
-        echo "Error: " . $sql . "<br>" . mysqli_error($conn);
-    }
+    echo "<script>window.location.href='case.php';</script>";
 }
 ?>
 

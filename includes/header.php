@@ -6,22 +6,6 @@ if (!isset($_SESSION['user_id']) && basename($_SERVER['PHP_SELF']) != 'index.php
     exit();
 }
 $base_url = "http://localhost/lawyer-case/";
-$current_page = basename($_SERVER['PHP_SELF']);
-$page_title = 'Dashboard';
-switch ($current_page) {
-    case 'dashboard.php': $page_title = 'Dashboard'; break;
-    case 'users.php': 
-    case 'add_user.php': $page_title = 'Users'; break;
-    case 'case.php': 
-    case 'add_case.php': $page_title = 'Cases'; break;
-    case 'task.php': 
-    case 'add_task.php': $page_title = 'Tasks'; break;
-    case 'billing.php': 
-    case 'add_billing.php': $page_title = 'Billing'; break;
-    case 'expenses.php': 
-    case 'add_expenses.php': $page_title = 'Expenses'; break;
-    case 'profile.php': $page_title = 'Profile'; break;
-}
 
 $edit_profile_link = "profile.php";
 if (isset($_SESSION['role']) && $_SESSION['role'] == 'admin') {
@@ -42,7 +26,7 @@ if (isset($_SESSION['role']) && $_SESSION['role'] == 'admin') {
             color: #000; /* black font */
         }
         .sidebar {
-            min-height: 100vh;
+            min-height: 90vh;
             background-color: #f8f9fa;
             border-right: 1px solid #dee2e6;
         }
@@ -63,9 +47,8 @@ if (isset($_SESSION['role']) && $_SESSION['role'] == 'admin') {
     
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top p-2 shadow">
         <div class="container-fluid">
-            <a class="navbar-brand d-flex align-items-center" href="#">
+            <a class="navbar-brand d-flex align-items-center" href="dashboard.php">
                 <span class="fs-4 fw-bold me-2">LCM</span>
-                <span class="fs-6 border-start ps-2 text-white-50"><?php echo $page_title; ?></span>
             </a>
             
             <div class="dropdown ms-auto">

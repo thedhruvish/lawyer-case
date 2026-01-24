@@ -1,5 +1,4 @@
 <?php
-
 require_once '../includes/header.php';
 require_once '../includes/sidebar.php';
 
@@ -7,51 +6,25 @@ $case_id = $amount = $description = $date = "";
 $expense_id = 0;
 $view_only = false;
 $is_edit = false;
-$user_id = $_SESSION['user_id'];
+
+$dummy_cases = [
+    ['id'=>1, 'title'=>'Smith v. Jones Property Dispute']
+];
 
 if (isset($_GET['id'])) {
     $expense_id = $_GET['id'];
     $view_only = true;
+    $amount = 50.00;
+    $case_id = 1;
 } elseif (isset($_GET['e_id'])) {
     $expense_id = $_GET['e_id'];
     $is_edit = true;
+    $amount = 50.00;
+    $case_id = 1;
 }
-
-if ($expense_id > 0) {
-    $result = mysqli_query($conn, "SELECT * FROM expenses WHERE id = $expense_id AND user_id = $user_id");
-    if (mysqli_num_rows($result) > 0) {
-        $row = mysqli_fetch_assoc($result);
-        $case_id = $row['case_id'];
-        $amount = $row['amount'];
-        $description = $row['description'];
-        $date = $row['date'];
-    } else {
-        echo "<div class='alert alert-danger'>Access Denied.</div>";
-        exit();
-    }
-}
-
-// Fetch cases assigned to this staff
-// $cases_result = mysqli_query($conn, "SELECT id, title FROM cases WHERE assigned_staff_id = $user_id OR status = 'Open'"); 
-$cases_result = mysqli_query($conn, "SELECT id, title FROM cases");
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $case_id = mysqli_real_escape_string($conn, $_POST['case_id']);
-    $amount = mysqli_real_escape_string($conn, $_POST['amount']);
-    $description = mysqli_real_escape_string($conn, $_POST['description']);
-    $date = mysqli_real_escape_string($conn, $_POST['date']);
-
-    if ($is_edit) {
-        $sql = "UPDATE expenses SET case_id=$case_id, amount='$amount', description='$description', date='$date' WHERE id=$expense_id AND user_id=$user_id";
-    } else {
-        $sql = "INSERT INTO expenses (case_id, user_id, amount, description, date) VALUES ($case_id, $user_id, '$amount', '$description', '$date')";
-    }
-
-    if (mysqli_query($conn, $sql) === TRUE) {
-        echo "<script>window.location.href='expenses.php';</script>";
-    } else {
-        echo "Error: " . $sql . "<br>" . mysqli_error($conn);
-    }
+    echo "<script>window.location.href='expenses.php';</script>";
 }
 ?>
 
@@ -67,9 +40,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                     <label for="case_id" class="form-label">Case</label>
                     <select class="form-select" id="case_id" name="case_id" required>
                         <option value="">-- Select Case --</option>
-                        <?php while($c = mysqli_fetch_assoc($cases_result)): ?>
+                        <?php foreach($dummy_cases as $c): ?>
                             <option value="<?php echo $c['id']; ?>" <?php if($case_id == $c['id']) echo 'selected'; ?>><?php echo $c['title']; ?></option>
-                        <?php endwhile; ?>
+                        <?php endforeach; ?>
                     </select>
                 </div>
                 <div class="mb-3">

@@ -1,5 +1,4 @@
 <?php
-
 require_once '../includes/header.php';
 require_once '../includes/sidebar.php';
 
@@ -8,52 +7,34 @@ $task_id = 0;
 $view_only = false;
 $is_edit = false;
 
+// Dummy Dropdown Data
+$dummy_cases = [
+    ['id'=>1, 'title'=>'Smith v. Jones Property Dispute'],
+    ['id'=>2, 'title'=>'TechCorp Merger']
+];
+$dummy_staff = [
+    ['id'=>1, 'name'=>'Alice Lawyer'],
+    ['id'=>2, 'name'=>'Bob Consultant']
+];
+
 if (isset($_GET['id'])) {
     $task_id = $_GET['id'];
     $view_only = true;
+    $title = "Draft Initial Contract";
+    $case_id = 2;
+    $priority = "High";
+    $status = "In Progress";
 } elseif (isset($_GET['e_id'])) {
     $task_id = $_GET['e_id'];
     $is_edit = true;
+    $title = "Draft Initial Contract";
+    $case_id = 2;
+    $priority = "High";
+    $status = "In Progress";
 }
-
-if ($task_id > 0) {
-    $result = mysqli_query($conn, "SELECT * FROM tasks WHERE id = $task_id");
-    if (mysqli_num_rows($result) > 0) {
-        $row = mysqli_fetch_assoc($result);
-        $title = $row['title'];
-        $case_id = $row['case_id'];
-        $assigned_to = $row['assigned_to'];
-        $priority = $row['priority'];
-        $status = $row['status'];
-        $description = $row['description'];
-        $due_date = $row['due_date'];
-    }
-}
-
-// Fetch cases and staff
-$cases_result = mysqli_query($conn, "SELECT id, title FROM cases");
-$staff_result = mysqli_query($conn, "SELECT id, name FROM users WHERE role = 'staff'");
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $title = mysqli_real_escape_string($conn, $_POST['title']);
-    $case_id = mysqli_real_escape_string($conn, $_POST['case_id']);
-    $assigned_to = !empty($_POST['assigned_to']) ? mysqli_real_escape_string($conn, $_POST['assigned_to']) : 'NULL';
-    $priority = mysqli_real_escape_string($conn, $_POST['priority']);
-    $status = mysqli_real_escape_string($conn, $_POST['status']);
-    $description = mysqli_real_escape_string($conn, $_POST['description']);
-    $due_date = mysqli_real_escape_string($conn, $_POST['due_date']);
-
-    if ($is_edit) {
-        $sql = "UPDATE tasks SET title='$title', case_id=$case_id, assigned_to=$assigned_to, priority='$priority', status='$status', description='$description', due_date='$due_date' WHERE id=$task_id";
-    } else {
-        $sql = "INSERT INTO tasks (title, case_id, assigned_to, priority, status, description, due_date) VALUES ('$title', $case_id, $assigned_to, '$priority', '$status', '$description', '$due_date')";
-    }
-
-    if (mysqli_query($conn, $sql) === TRUE) {
-        echo "<script>window.location.href='task.php';</script>";
-    } else {
-        echo "Error: " . $sql . "<br>" . mysqli_error($conn);
-    }
+    echo "<script>window.location.href='task.php';</script>";
 }
 ?>
 
@@ -74,18 +55,18 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                         <label for="case_id" class="form-label">Related Case</label>
                         <select class="form-select" id="case_id" name="case_id" required>
                             <option value="">-- Select Case --</option>
-                            <?php while($c = mysqli_fetch_assoc($cases_result)): ?>
+                            <?php foreach($dummy_cases as $c): ?>
                                 <option value="<?php echo $c['id']; ?>" <?php if($case_id == $c['id']) echo 'selected'; ?>><?php echo $c['title']; ?></option>
-                            <?php endwhile; ?>
+                            <?php endforeach; ?>
                         </select>
                     </div>
                     <div class="col-md-6 mb-3">
                         <label for="assigned_to" class="form-label">Assigned To</label>
                         <select class="form-select" id="assigned_to" name="assigned_to">
                             <option value="">-- Select Staff --</option>
-                            <?php while($s = mysqli_fetch_assoc($staff_result)): ?>
+                            <?php foreach($dummy_staff as $s): ?>
                                 <option value="<?php echo $s['id']; ?>" <?php if($assigned_to == $s['id']) echo 'selected'; ?>><?php echo $s['name']; ?></option>
-                            <?php endwhile; ?>
+                            <?php endforeach; ?>
                         </select>
                     </div>
                 </div>
