@@ -2,11 +2,12 @@
 require_once '../includes/header.php';
 require_once '../includes/sidebar.php';
 
-// Dummy Data
-$dummy_cases = [
-    ['id'=>1, 'case_number'=>'C-2023-001', 'title'=>'Smith v. Jones Property Dispute', 'client_name'=>'John Smith', 'status'=>'Open'],
-    ['id'=>3, 'case_number'=>'C-2022-890', 'title'=>'Doe Family Law', 'client_name'=>'Jane Doe', 'status'=>'Closed'],
-];
+$user_id = $_SESSION['user_id'] ?? 0;
+$cases_query = mysqli_query($conn, "SELECT * FROM cases WHERE assigned_staff_id = $user_id ORDER BY created_at DESC");
+$cases_data = [];
+while($row = mysqli_fetch_assoc($cases_query)){
+    $cases_data[] = $row;
+}
 
 ?>
 
@@ -27,15 +28,15 @@ $dummy_cases = [
             </tr>
         </thead>
         <tbody>
-            <?php foreach ($dummy_cases as $row): ?>
+            <?php foreach ($cases_data as $row): ?>
                 <tr>
                     <td><?php echo $row['case_number']; ?></td>
                     <td><?php echo $row['title']; ?></td>
                     <td><?php echo $row['client_name']; ?></td>
                     <td><span class="badge bg-info text-dark"><?php echo $row['status']; ?></span></td>
                     <td>
-                        <a href="#" class="btn btn-sm btn-outline-info">View</a>
-                        <a href="#" class="btn btn-sm btn-outline-secondary">Edit</a>
+                        <a href="add_case.php?id=<?php echo $row['id']; ?>" class="btn btn-sm btn-outline-info">View</a>
+                        <a href="add_case.php?e_id=<?php echo $row['id']; ?>" class="btn btn-sm btn-outline-secondary">Edit</a>
                     </td>
                 </tr>
             <?php endforeach; ?>

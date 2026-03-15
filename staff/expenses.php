@@ -2,14 +2,25 @@
 require_once '../includes/header.php';
 require_once '../includes/sidebar.php';
 
+$user_id = $_SESSION['user_id'] ?? 0;
+
 if (isset($_GET['delete_id'])) {
-   echo "<script>window.location.href='expenses.php';</script>";
+    $del_id = intval($_GET['delete_id']);
+    mysqli_query($conn, "DELETE FROM expenses WHERE id = $del_id AND user_id = $user_id");
+    echo "<script>window.location.href='expenses.php';</script>";
 }
 
-// Dummy Expenses
-$dummy_expenses = [
-    ['id'=>2, 'case_title'=>'Smith v. Jones', 'amount'=>45.00, 'description'=>'Court filing fees', 'date'=>'2023-10-30'],
-];
+$expenses_query = mysqli_query($conn, "
+    SELECT expenses.*, cases.title as case_title 
+    FROM expenses 
+    LEFT JOIN cases ON expenses.case_id = cases.id 
+    WHERE expenses.user_id = $user_id 
+    ORDER BY expenses.date DESC
+");
+$expenses_data = [];
+while($row = mysqli_fetch_assoc($expenses_query)){
+    $expenses_data[] = $row;
+}
 ?>
 
 <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
@@ -29,16 +40,16 @@ $dummy_expenses = [
             </tr>
         </thead>
         <tbody>
-             <?php foreach ($dummy_expenses as $row): ?>
+             <?php foreach ($expenses_data as $row): ?>
                 <tr>
                     <td><?php echo $row['case_title']; ?></td>
                     <td>₹<?php echo number_format($row['amount'], 2); ?></td>
                     <td><?php echo $row['description']; ?></td>
                     <td><?php echo $row['date']; ?></td>
                     <td>
-                        <a href="#" class="btn btn-sm btn-outline-info">View</a>
-                        <a href="#" class="btn btn-sm btn-outline-secondary">Edit</a>
-                        <a href="#" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure?')">Delete</a>
+                        <a href="add_expenses.php?id=<?php echo $row['id']; ?>" class="btn btn-sm btn-outline-info">View</a>
+                        <a href="add_expenses.php?e_id=<?php echo $row['id']; ?>" class="btn btn-sm btn-outline-secondary">Edit</a>
+                        <a href="expenses.php?delete_id=<?php echo $row['id']; ?>" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure?')">Delete</a>
                     </td>
                 </tr>
             <?php endforeach; ?>

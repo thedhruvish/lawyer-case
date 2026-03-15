@@ -7,23 +7,47 @@ $expense_id = 0;
 $view_only = false;
 $is_edit = false;
 
-$dummy_cases = [
-    ['id'=>1, 'title'=>'Smith v. Jones Property Dispute']
-];
+$user_id = $_SESSION['user_id'] ?? 0;
 
-if (isset($_GET['id'])) {
-    $expense_id = $_GET['id'];
-    $view_only = true;
-    $amount = 50.00;
-    $case_id = 1;
-} elseif (isset($_GET['e_id'])) {
-    $expense_id = $_GET['e_id'];
-    $is_edit = true;
-    $amount = 50.00;
-    $case_id = 1;
+$cases_query = mysqli_query($conn, "SELECT id, title FROM cases WHERE assigned_staff_id = $user_id");
+$cases_data = [];
+while($r = mysqli_fetch_assoc($cases_query)){
+    $cases_data[] = $r;
 }
 
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
+if (isset($_GET['id'])) {
+    $expense_id = intval($_GET['id']);
+    $view_only = true;
+    $res = mysqli_query($conn, "SELECT * FROM expenses WHERE id = $expense_id AND user_id = $user_id");
+    if($row = mysqli_fetch_assoc($res)){
+        $case_id = $row['case_id'];
+        $amount = $row['amount'];
+        $description = $row['description'];
+        $date = $row['date'];
+    }
+} elseif (isset($_GET['e_id'])) {
+    $expense_id = intval($_GET['e_id']);
+    $is_edit = true;
+    $res = mysqli_query($conn, "SELECT * FROM expenses WHERE id = $expense_id AND user_id = $user_id");
+    if($row = mysqli_fetch_assoc($res)){
+        $case_id = $row['case_id'];
+        $amount = $row['amount'];
+        $description = $row['description'];
+        $date = $row['date'];
+    }
+}
+
+if ($_SERVER["REQUEST_METHOD"] == "POST" && !$view_only) {
+    $case_id = !empty($_POST['case_id']) ? intval($_POST['case_id']) : 'NULL';
+    $amount = !empty($_POST['amount']) ? floatval($_POST['amount']) : 0;
+    $date = !empty($_POST['date']) ? "'".mysqli_real_escape_string($conn, $_POST['date'])."'" : 'NULL';
+    $description = mysqli_real_escape_string($conn, $_POST['description']);
+
+    if($is_edit){
+        mysqli_query($conn, "UPDATE expenses SET case_id=$case_id, amount=$amount, date=$date, description='$description' WHERE id=$expense_id AND user_id=$user_id");
+    } else {
+        mysqli_query($conn, "INSERT INTO expenses (case_id, user_id, amount, date, description) VALUES ($case_id, $user_id, $amount, $date, '$description')");
+    }
     echo "<script>window.location.href='expenses.php';</script>";
 }
 ?>
@@ -40,7 +64,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                     <label for="case_id" class="form-label">Case</label>
                     <select class="form-select" id="case_id" name="case_id" required>
                         <option value="">-- Select Case --</option>
-                        <?php foreach($dummy_cases as $c): ?>
+                        <?php foreach($cases_data as $c): ?>
                             <option value="<?php echo $c['id']; ?>" <?php if($case_id == $c['id']) echo 'selected'; ?>><?php echo $c['title']; ?></option>
                         <?php endforeach; ?>
                     </select>

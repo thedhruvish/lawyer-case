@@ -3,18 +3,16 @@ require_once '../includes/header.php';
 require_once '../includes/sidebar.php';
 
 if (isset($_GET['delete_id'])) {
-    // Dummy delete action
+    $del_id = intval($_GET['delete_id']);
+    mysqli_query($conn, "DELETE FROM cases WHERE id = $del_id");
     echo "<script>window.location.href='case.php';</script>";
 }
 
-// Dummy Cases Data
-$dummy_cases = [
-    ['id'=>1, 'case_number'=>'C-2023-001', 'title'=>'Smith v. Jones Property Dispute', 'client_name'=>'John Smith', 'status'=>'Open', 'staff_name'=>'Alice Lawyer'],
-    ['id'=>2, 'case_number'=>'C-2023-045', 'title'=>'TechCorp Merger', 'client_name'=>'TechCorp Inc.', 'status'=>'In Progress', 'staff_name'=>'Bob Consultant'],
-    ['id'=>3, 'case_number'=>'C-2022-890', 'title'=>'Doe Family Law', 'client_name'=>'Jane Doe', 'status'=>'Closed', 'staff_name'=>'Alice Lawyer'],
-    ['id'=>4, 'case_number'=>'C-2023-112', 'title'=>'Estate of H. Potter', 'client_name'=>'Harry Potter', 'status'=>'Open', 'staff_name'=>'Unassigned'],
-    ['id'=>5, 'case_number'=>'C-2023-156', 'title'=>'Copyright Infringement: Music', 'client_name'=>'Best Records', 'status'=>'In Progress', 'staff_name'=>'Charlie Associate'],
-];
+$cases_query = mysqli_query($conn, "SELECT cases.*, users.name as staff_name FROM cases LEFT JOIN users ON cases.assigned_staff_id = users.id ORDER BY cases.created_at DESC");
+$cases_data = [];
+while($row = mysqli_fetch_assoc($cases_query)){
+    $cases_data[] = $row;
+}
 
 ?>
 
@@ -36,17 +34,17 @@ $dummy_cases = [
             </tr>
         </thead>
         <tbody>
-            <?php foreach ($dummy_cases as $row): ?>
+            <?php foreach ($cases_data as $row): ?>
                 <tr>
                     <td><?php echo $row['case_number']; ?></td>
                     <td><?php echo $row['title']; ?></td>
                     <td><?php echo $row['client_name']; ?></td>
                     <td><span class="badge bg-info text-dark"><?php echo $row['status']; ?></span></td>
-                    <td><?php echo $row['staff_name']; ?></td>
+                    <td><?php echo $row['staff_name'] ?? 'Unassigned'; ?></td>
                     <td>
-                        <a href="#" class="btn btn-sm btn-outline-info">View</a>
-                        <a href="#" class="btn btn-sm btn-outline-secondary">Edit</a>
-                        <a href="#" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure?')">Delete</a>
+                        <a href="add_case.php?id=<?php echo $row['id']; ?>" class="btn btn-sm btn-outline-info">View</a>
+                        <a href="add_case.php?e_id=<?php echo $row['id']; ?>" class="btn btn-sm btn-outline-secondary">Edit</a>
+                        <a href="case.php?delete_id=<?php echo $row['id']; ?>" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure?')">Delete</a>
                     </td>
                 </tr>
             <?php endforeach; ?>

@@ -12,7 +12,7 @@ $role = $_SESSION['role'] ?? '';
             <?php if ($role == 'admin'): ?>
             <li class="nav-item">
                 <a class="nav-link" href="users.php">
-                    Users
+                    Staff
                 </a>
             </li>
             <li class="nav-item">

@@ -3,15 +3,21 @@ require_once '../includes/header.php';
 require_once '../includes/sidebar.php';
 
 if (isset($_GET['delete_id'])) {
+    $del_id = intval($_GET['delete_id']);
+    mysqli_query($conn, "DELETE FROM billings WHERE id = $del_id");
     echo "<script>window.location.href='billing.php';</script>";
 }
 
-// Dummy Billing
-$dummy_billing = [
-    ['id'=>101, 'case_title'=>'Smith v. Jones Property Dispute', 'amount'=>1500.00, 'status'=>'Paid', 'date'=>'2023-10-15'],
-    ['id'=>102, 'case_title'=>'TechCorp Merger', 'amount'=>5000.00, 'status'=>'Partial', 'date'=>'2023-11-01'],
-    ['id'=>103, 'case_title'=>'Doe Family Law', 'amount'=>750.50, 'status'=>'Unpaid', 'date'=>'2023-11-10'],
-];
+$billing_query = mysqli_query($conn, "
+    SELECT billings.*, cases.title as case_title 
+    FROM billings 
+    LEFT JOIN cases ON billings.case_id = cases.id 
+    ORDER BY billings.date DESC
+");
+$billing_data = [];
+while($row = mysqli_fetch_assoc($billing_query)){
+    $billing_data[] = $row;
+}
 ?>
 
 <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
@@ -28,11 +34,12 @@ $dummy_billing = [
                 <th>Amount</th>
                 <th>Status</th>
                 <th>Date</th>
+                <th>Due Date</th>
                 <th>Actions</th>
             </tr>
         </thead>
         <tbody>
-            <?php foreach ($dummy_billing as $row): ?>
+            <?php foreach ($billing_data as $row): ?>
                 <tr>
                     <td><?php echo $row['id']; ?></td>
                     <td><?php echo $row['case_title']; ?></td>
@@ -43,10 +50,12 @@ $dummy_billing = [
                         </span>
                     </td>
                     <td><?php echo $row['date']; ?></td>
+                    <td><?php echo $row['due_date'] ? $row['due_date'] : '<span class="text-muted">N/A</span>'; ?></td>
                     <td>
-                        <a href="#" class="btn btn-sm btn-outline-info">View</a>
-                        <a href="#" class="btn btn-sm btn-outline-secondary">Edit</a>
-                        <a href="#" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure?')">Delete</a>
+                        <a href="add_billing.php?id=<?php echo $row['id']; ?>" class="btn btn-sm btn-outline-info">View</a>
+                        <a href="add_billing.php?e_id=<?php echo $row['id']; ?>" class="btn btn-sm btn-outline-secondary">Edit</a>
+                        <a href="invoice.php?id=<?php echo $row['id']; ?>" class="btn btn-sm btn-outline-primary" target="_blank">Invoice</a>
+                        <a href="billing.php?delete_id=<?php echo $row['id']; ?>" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure?')">Delete</a>
                     </td>
                 </tr>
             <?php endforeach; ?>

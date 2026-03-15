@@ -2,10 +2,17 @@
 require_once '../includes/header.php';
 require_once '../includes/sidebar.php';
 
-// Dummy Stats for staff
-$my_cases = 5;
-$my_tasks = 3;
-$my_expenses = 350.75;
+// Fetch Data for Dashboard
+$user_id = $_SESSION['user_id'] ?? 0;
+
+$q_my_cases = mysqli_query($conn, "SELECT COUNT(*) as count FROM cases WHERE assigned_staff_id = $user_id AND status != 'Closed'");
+$my_cases = mysqli_fetch_assoc($q_my_cases)['count'] ?? 0;
+
+$q_my_tasks = mysqli_query($conn, "SELECT COUNT(*) as count FROM tasks WHERE assigned_to = $user_id AND status != 'Completed'");
+$my_tasks = mysqli_fetch_assoc($q_my_tasks)['count'] ?? 0;
+
+$q_my_expenses = mysqli_query($conn, "SELECT SUM(amount) as total FROM expenses WHERE user_id = $user_id");
+$my_expenses = mysqli_fetch_assoc($q_my_expenses)['total'] ?? 0;
 
 ?>
 

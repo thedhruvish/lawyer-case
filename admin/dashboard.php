@@ -2,11 +2,18 @@
 require_once '../includes/header.php';
 require_once '../includes/sidebar.php';
 
-// Dummy Data for Dashboard
-$total_cases = 24;
-$active_cases = 15;
-$pending_tasks = 8;
-$staff_count = 5;
+// Fetch Data for Dashboard
+$q_total = mysqli_query($conn, "SELECT COUNT(*) as count FROM cases");
+$total_cases = mysqli_fetch_assoc($q_total)['count'] ?? 0;
+
+$q_active = mysqli_query($conn, "SELECT COUNT(*) as count FROM cases WHERE status != 'Closed'");
+$active_cases = mysqli_fetch_assoc($q_active)['count'] ?? 0;
+
+$q_tasks = mysqli_query($conn, "SELECT COUNT(*) as count FROM tasks WHERE status != 'Completed'");
+$pending_tasks = mysqli_fetch_assoc($q_tasks)['count'] ?? 0;
+
+$q_staff = mysqli_query($conn, "SELECT COUNT(*) as count FROM users WHERE role = 'staff'");
+$staff_count = mysqli_fetch_assoc($q_staff)['count'] ?? 0;
 
 ?>
 

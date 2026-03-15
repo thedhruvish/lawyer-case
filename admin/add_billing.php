@@ -2,31 +2,56 @@
 require_once '../includes/header.php';
 require_once '../includes/sidebar.php';
 
-$case_id = $amount = $status = $date = $note = "";
+$case_id = $amount = $status = $date = $due_date = $note = "";
 $billing_id = 0;
 $view_only = false;
 $is_edit = false;
 
-$dummy_cases = [
-    ['id'=>1, 'title'=>'Smith v. Jones Property Dispute'],
-    ['id'=>2, 'title'=>'TechCorp Merger']
-];
-
-if (isset($_GET['id'])) {
-    $billing_id = $_GET['id'];
-    $view_only = true;
-    $amount = 1500;
-    $case_id = 1;
-    $status = 'Paid';
-} elseif (isset($_GET['e_id'])) {
-    $billing_id = $_GET['e_id'];
-    $is_edit = true;
-    $amount = 1500;
-    $case_id = 1;
-    $status = 'Paid';
+$cases_query = mysqli_query($conn, "SELECT id, title FROM cases");
+$cases_data = [];
+while($r = mysqli_fetch_assoc($cases_query)){
+    $cases_data[] = $r;
 }
 
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
+if (isset($_GET['id'])) {
+    $billing_id = intval($_GET['id']);
+    $view_only = true;
+    $res = mysqli_query($conn, "SELECT * FROM billings WHERE id = $billing_id");
+    if($row = mysqli_fetch_assoc($res)){
+        $case_id = $row['case_id'];
+        $amount = $row['amount'];
+        $date = $row['date'];
+        $due_date = $row['due_date'];
+        $status = $row['status'];
+        $note = $row['note'];
+    }
+} elseif (isset($_GET['e_id'])) {
+    $billing_id = intval($_GET['e_id']);
+    $is_edit = true;
+    $res = mysqli_query($conn, "SELECT * FROM billings WHERE id = $billing_id");
+    if($row = mysqli_fetch_assoc($res)){
+        $case_id = $row['case_id'];
+        $amount = $row['amount'];
+        $date = $row['date'];
+        $due_date = $row['due_date'];
+        $status = $row['status'];
+        $note = $row['note'];
+    }
+}
+
+if ($_SERVER["REQUEST_METHOD"] == "POST" && !$view_only) {
+    $case_id = !empty($_POST['case_id']) ? intval($_POST['case_id']) : 'NULL';
+    $amount = !empty($_POST['amount']) ? floatval($_POST['amount']) : 0;
+    $date = !empty($_POST['date']) ? "'".mysqli_real_escape_string($conn, $_POST['date'])."'" : 'NULL';
+    $due_date = !empty($_POST['due_date']) ? "'".mysqli_real_escape_string($conn, $_POST['due_date'])."'" : 'NULL';
+    $status = mysqli_real_escape_string($conn, $_POST['status']);
+    $note = mysqli_real_escape_string($conn, $_POST['note']);
+
+    if($is_edit){
+        mysqli_query($conn, "UPDATE billings SET case_id=$case_id, amount=$amount, date=$date, due_date=$due_date, status='$status', note='$note' WHERE id=$billing_id");
+    } else {
+        mysqli_query($conn, "INSERT INTO billings (case_id, amount, date, due_date, status, note) VALUES ($case_id, $amount, $date, $due_date, '$status', '$note')");
+    }
     echo "<script>window.location.href='billing.php';</script>";
 }
 ?>
@@ -43,7 +68,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                     <label for="case_id" class="form-label">Case</label>
                     <select class="form-select" id="case_id" name="case_id" required>
                         <option value="">-- Select Case --</option>
-                        <?php foreach($dummy_cases as $c): ?>
+                        <?php foreach($cases_data as $c): ?>
                             <option value="<?php echo $c['id']; ?>" <?php if($case_id == $c['id']) echo 'selected'; ?>><?php echo $c['title']; ?></option>
                         <?php endforeach; ?>
                     </select>
@@ -55,6 +80,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 <div class="mb-3">
                     <label for="date" class="form-label">Date</label>
                     <input type="date" class="form-control" id="date" name="date" value="<?php echo $date; ?>" required>
+                </div>
+                <div class="mb-3">
+                    <label for="due_date" class="form-label">Due Date</label>
+                    <input type="date" class="form-control" id="due_date" name="due_date" value="<?php echo $due_date; ?>">
                 </div>
                 <div class="mb-3">
                     <label for="status" class="form-label">Status</label>

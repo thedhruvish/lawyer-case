@@ -7,24 +7,36 @@ $task_id = 0;
 $view_only = false;
 $is_edit = false;
 
-if (isset($_GET['id'])) {
-    $task_id = $_GET['id'];
-    $view_only = true;
-    $title = "Sample Task";
-    $case_title = "Smith Case";
-    $priority = "Medium";
-    $status = "Pending";
-} elseif (isset($_GET['e_id'])) {
-    $task_id = $_GET['e_id'];
-    $is_edit = true;
-    $title = "Sample Task";
-    $case_title = "Smith Case";
-    $priority = "Medium";
-    $status = "Pending";
+if (isset($_GET['id']) || isset($_GET['e_id'])) {
+    $task_id = isset($_GET['id']) ? $_GET['id'] : $_GET['e_id'];
+    $view_only = isset($_GET['id']);
+    $is_edit = isset($_GET['e_id']);
+
+    $result = mysqli_query($conn, "
+        SELECT tasks.*, cases.title as case_title 
+        FROM tasks 
+        LEFT JOIN cases ON tasks.case_id = cases.id 
+        WHERE tasks.id = $task_id
+    ");
+    if (mysqli_num_rows($result) > 0) {
+        $row = mysqli_fetch_assoc($result);
+        $title = $row['title'];
+        $case_title = $row['case_title'];
+        $priority = $row['priority'];
+        $status = $row['status'];
+        $description = $row['description'];
+        $due_date = $row['due_date'];
+    }
 }
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    echo "<script>window.location.href='task.php';</script>";
+    $new_status = mysqli_real_escape_string($conn, $_POST['status']);
+    $sql = "UPDATE tasks SET status='$new_status' WHERE id=$task_id";
+    if (mysqli_query($conn, $sql)) {
+        echo "<script>window.location.href='task.php';</script>";
+    } else {
+        echo "Error: " . $sql . "<br>" . mysqli_error($conn);
+    }
 }
 ?>
 
@@ -35,7 +47,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <div class="row">
     <div class="col-md-8">
         <form method="POST" action="">
-            <fieldset <?php echo $view_only ? 'disabled' : ''; ?>>
+            <fieldset>
                 <div class="mb-3">
                     <label class="form-label">Task Title</label>
                     <input type="text" class="form-control" value="<?php echo $title; ?>" disabled>
